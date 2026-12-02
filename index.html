@@ -96,10 +96,10 @@ var DEF_IT=[
 var DEF=['bao-gia','cham-cong','dieu-xe','tin-nhan','khach-hang'],edit=false,q='';
 var ADM=['quan-tri','cn','Quản trị','Thêm, sửa, ẩn mục','gear',1],isAdmin=false,cloud='pending',ME=null,CE=false,menuRef=null,ED=null,ARM='',UM=null,AR=null,GE=null,MEM=null;
 var IT=(function(){var m=S.get('menu',null);return Array.isArray(m)&&m.length?m:JSON.parse(JSON.stringify(DEF_IT))})();
-var vis=function(){return IT.filter(function(i){return!i[9]}).concat(isAdmin?[ADM]:[])};
+var vis=function(){return IT.filter(function(i){return!i[9]})};
 var getPins=function(){return S.get('pins',DEF).filter(function(id){var i=find(id);return i&&!i[9]})};
 function saveMenu(){S.set('menu',IT);S.set('groups',G);if(menuRef)menuRef.set({json:JSON.stringify(IT),gj:JSON.stringify(G),t:Date.now()}).catch(function(){toast('Không lưu được lên máy chủ')})}
-function applyMenu(j,g){var ch=false;try{if(j&&j!=JSON.stringify(IT)){var m=JSON.parse(j);if(Array.isArray(m)){IT=m;S.set('menu',m);ch=true}}if(g){var o=cleanG(JSON.parse(g));if(Object.keys(o).length&&JSON.stringify(o)!=JSON.stringify(G)){G=o;S.set('groups',o);ch=true}}}catch(x){}if(ch&&location.hash.indexOf('m-quan-tri')<0)route()}
+function applyMenu(j,g){var ch=false;try{if(j&&j!=JSON.stringify(IT)){var m=JSON.parse(j);if(Array.isArray(m)){IT=m;S.set('menu',m);ch=true}}if(g){var o=cleanG(JSON.parse(g));if(Object.keys(o).length&&JSON.stringify(o)!=JSON.stringify(G)){G=o;S.set('groups',o);ch=true}}}catch(x){}if(ch&&location.hash!='#quan-tri')route()}
 (async function(){var c=window.claude,db=null,u=null;try{if(c&&c.use){db=await c.use('db');u=await c.use('user')}}catch(x){}
 if(!db||!u){cloud='local';isAdmin=true;route();return}
 var ar=db.doc('config/admin');UM=u;AR=ar;
@@ -109,7 +109,7 @@ cloud='shared';
 ar.onSnapshot(function(sn){var d=sn.exists?sn.data():null,a=!!(d&&ME&&String(d.id)==ME)||CE;if(a!==isAdmin){isAdmin=a;route()}});
 if(menuRef)menuRef.onSnapshot(function(sn){var d=sn.exists?sn.data():null;if(d)applyMenu(d.json,d.gj)})})();
 var me=function(){var m=Object.assign({name:'Cao Xuân A',brand:'AE SOLAR · LEADER',code:'MS103',role:'Kinh doanh',phone:'',email:''},S.get('me',{}));m.brand=String(m.brand).replace(/lumiq power/i,function(x){return x==x.toUpperCase()?'AE SOLAR':'AE Solar'});return m};
-var find=function(id){return id=='quan-tri'?ADM:IT.filter(function(i){return i[0]==id})[0]};
+var find=function(id){return IT.filter(function(i){return i[0]==id})[0]};
 var tile=function(i,pins){var c=G[i[1]][1];return '<'+'button class="t" style="--c:'+c+'" data-go="'+i[0]+'"><span class="ic">'+ico(i[4])+'</span><span><b>'+e(i[2])+'</b>'+(i[3]?'<small>'+e(i[3])+'</small>':'')+'</span>'+(i[5]?'':'<span class="soon">sắp có</span>')+(edit&&pins.indexOf(i[0])>-1?'<span class="pin">★</span>':'')+'</button>'};
 /* Vòng cung nắng */
 function arc(){var n=new Date(),m=n.getHours()*60+n.getMinutes(),a=374,b=1032,t=Math.max(0,Math.min(1,(m-a)/(b-a))),x=(1-t)*(1-t)*10+2*(1-t)*t*180+t*t*350,y=(1-t)*(1-t)*90+2*(1-t)*t*-20+t*t*90;
@@ -241,7 +241,7 @@ V['tai-khoan']=function(){var u=me();return P('Tài khoản','<form class="box" 
 function soon(i){var n=i[7]=='note',L=i[6]||[];return P(e(i[2]),'<div class="box">'+(n?'':'<b>Sắp có</b><p class="mut">Gợi ý tính năng cho mục này:</p>')+(L.length?'<ul>'+L.map(function(x){return '<li>'+e(x)+'</li>'}).join('')+'</ul>':'<p class="mut">Chưa có nội dung.</p>')+'</div>')}
 var GN=function(k){return G[k]?G[k][0]:k};
 function cleanG(o){var r={};Object.keys(o).forEach(function(k){var v=o[k];if(/^[a-z0-9]+$/i.test(k)&&Array.isArray(v))r[k]=[String(v[0]).replace(/[<>&"']/g,'').slice(0,30)||'Nhóm',/^#[0-9A-Fa-f]{6}$/.test(v[1])?v[1]:'#8C99AA']});return r}
-function arm(key,fn){if(ARM!=key){ARM=key;toast('Bấm lần nữa để xác nhận');route();setTimeout(function(){if(ARM==key){ARM='';if(location.hash=='#m-quan-tri')route()}},4000)}else{ARM='';fn()}}
+function arm(key,fn){if(ARM!=key){ARM=key;toast('Bấm lần nữa để xác nhận');route();setTimeout(function(){if(ARM==key){ARM='';if(location.hash=='#quan-tri')route()}},4000)}else{ARM='';fn()}}
 var PAL=[['Vàng','#F5B63A'],['Xanh dương','#4C8DF6'],['Xanh lá','#5CC77A'],['Tím','#9B7BF0'],['Cam','#FF8A4C'],['Hồng','#F06292'],['Xám','#8C99AA']];
 function adminGroups(){var ks=Object.keys(G),fm='';
 if(GE){var g=GE=='new'?['','#F5B63A']:G[GE];fm='<form class="box" data-f="grp"><b>'+(GE=='new'?'Thêm nhóm':'Sửa nhóm')+'</b><input type="hidden" name="k" value="'+e(GE)+'"><div class="two"><label>Tên nhóm<input name="n" required maxlength="30" value="'+e(g[0])+'"></label><label>Màu<select name="c">'+PAL.map(function(c){return '<option value="'+c[1]+'"'+(c[1]==g[1]?' selected':'')+'>'+c[0]+'</option>'}).join('')+'</select></label></div><button class="btn p" type="submit">Lưu</button> <button class="btn" type="button" data-a="gcancel">Huỷ</button></form>'}
@@ -249,13 +249,13 @@ return fm+'<div class="box"><b>Nhóm (các tab trên trang chủ)</b>'+ks.map(fu
 function adminXfer(){if(cloud!='shared'||!AR)return '';var s='<div class="box"><b>Chuyển quyền quản trị</b><p class="mut" style="margin:4px 0 10px">Người nhận sẽ thành quản trị viên. Chủ sở hữu và biên tập viên của artifact vẫn luôn có quyền.</p>';
 if(!MEM)return s+'<button class="btn" data-a="xl">Chọn người nhận</button></div>';
 var L=MEM.filter(function(m){return String(m.id)!=ME});return s+(L.map(function(m){return '<div class="row"><span>'+e(m.name||'Thành viên')+'</span><div class="acts"><button data-a="xp" data-i="'+e(m.id)+'">'+(ARM=='xp'+m.id?'Xác nhận chuyển?':'Chuyển quyền')+'</button></div></div>'}).join('')||'<p class="mut">Chưa có thành viên khác.</p>')+'</div>'}
-V['quan-tri']=function(){if(!isAdmin)return P('Quản trị','<p class="mut">Chỉ tài khoản quản trị mới vào được mục này.</p>');
+V['quan-tri']=function(){if(!isAdmin)return P('Quản trị','<p class="mut">'+(cloud=='pending'?'Đang kiểm tra quyền…':'Chỉ tài khoản quản trị mới vào được trang này.')+'</p>');
 var f=ED&&(ED=='new'?['','kd','','','file',1,[],'note','',0]:find(ED)),bi=f&&ED!='new'&&!!V[f[0]],form='';
 if(f)form='<form class="box" data-f="item"><b>'+(ED=='new'?'Thêm mục mới':'Sửa mục')+'</b><input type="hidden" name="id" value="'+e(f[0])+'"><div class="two"><label>Tên mục<input name="n" required value="'+e(f[2])+'"></label><label>Mô tả ngắn<input name="s" value="'+e(f[3])+'"></label><label>Nhóm<select name="g">'+Object.keys(G).map(function(k){return '<option value="'+k+'"'+(k==f[1]?' selected':'')+'>'+G[k][0]+'</option>'}).join('')+'</select></label><label>Biểu tượng<select name="ic">'+Object.keys(IC).map(function(k){return '<option'+(k==f[4]?' selected':'')+'>'+k+'</option>'}).join('')+'</select></label></div>'+(bi?'<p class="mut">Đây là mục có sẵn chức năng, chỉ sửa được tên, nhóm, biểu tượng.</p>':'<label>Loại<select name="ty"><option value="note"'+(f[7]!='link'?' selected':'')+'>Trang nội dung (chữ)</option><option value="link"'+(f[7]=='link'?' selected':'')+'>Liên kết ngoài (https)</option></select></label><label>Đường dẫn (nếu là liên kết)<input name="u" type="url" placeholder="https://" value="'+e(f[8]||'')+'"></label><label>Nội dung hoặc gợi ý (mỗi dòng một ý)<textarea name="pl" rows="5">'+e((f[6]||[]).join('\n'))+'</textarea></label>')+'<button class="btn p" type="submit">Lưu</button> <button class="btn" type="button" data-a="cancel">Huỷ</button></form>';
 var rows=IT.map(function(i){return '<div class="row"><div><b>'+e(i[2])+'</b><br><small>'+GN(i[1])+(V[i[0]]?' · có sẵn':i[7]=='link'?' · liên kết':i[7]=='note'?' · trang nội dung':' · sắp có')+(i[9]?' · <span class="od">đang ẩn</span>':'')+'</small></div><div class="acts"><span><button data-a="up" data-i="'+i[0]+'" aria-label="Lên">↑</button><button data-a="dn" data-i="'+i[0]+'" aria-label="Xuống">↓</button></span><button data-a="ed" data-i="'+i[0]+'">Sửa</button><button data-a="hd" data-i="'+i[0]+'">'+(i[9]?'Hiện':'Ẩn')+'</button><button data-a="rm" data-i="'+i[0]+'">'+(ARM=='rm'+i[0]?'Xác nhận xoá?':'Xoá')+'</button></div></div>'}).join('');
 return P('Quản trị','<div class="box"><b>'+(cloud=='shared'?'Bạn là quản trị viên':'Chế độ máy này')+'</b><p class="mut" style="margin:4px 0 0">'+(cloud=='shared'?'Thay đổi áp dụng cho mọi người dùng app.':'Chưa nối được dữ liệu chung, thay đổi chỉ lưu trên máy này.')+'</p></div>'+form+(f?'':'<button class="btn p" data-a="add">+ Thêm mục</button> <button class="btn" data-a="reset">'+(ARM=='reset'?'Xác nhận khôi phục?':'Khôi phục mặc định')+'</button>')+'<div class="box" style="margin-top:14px">'+rows+'</div>'+(f?'':adminGroups()+adminXfer()))}
 /* ---------- ROUTER ---------- */
-function route(){var h=location.hash.replace('#',''),id=h.indexOf('m-')==0?h.slice(2):'',i=id&&find(id);A.className=id=='bao-gia'?'app qv':'app';
+function route(){var h=location.hash.replace('#',''),id=h.indexOf('m-')==0?h.slice(2):'',i=id&&find(id);if(h=='quan-tri'){A.className='';A.innerHTML=V['quan-tri']();window.scrollTo(0,0);return}A.className=id=='bao-gia'?'app qv':'app';
 if(!i){home();return}
 A.innerHTML=V[id]?V[id]():soon(i);window.scrollTo(0,0);
 if(id=='bao-gia')$('#qf').srcdoc=QS;if(id=='khach-hang')khInit();if(id=='cham-cong')ccInit();
@@ -277,7 +277,7 @@ else if(a=='cancel'){ED=null;route()}
 else if(a=='ed'){ED=i;route()}
 else if(a=='hd'){var h=find(i);if(h){h[9]=h[9]?0:1;saveMenu()}route()}
 else if(a=='up'||a=='dn'){var x=IT.map(function(z){return z[0]}).indexOf(i),g=IT[x][1],y=x;do{y+=a=='up'?-1:1}while(IT[y]&&IT[y][1]!=g);if(IT[y]){var tmp=IT[x];IT[x]=IT[y];IT[y]=tmp;saveMenu()}route()}
-else if(a=='rm'||a=='reset'){var key=a=='rm'?'rm'+i:'reset';if(ARM!=key){ARM=key;toast('Bấm lần nữa để xác nhận');route();setTimeout(function(){ARM='';if(location.hash=='#m-quan-tri')route()},4000)}else{ARM='';if(a=='rm')IT=IT.filter(function(z){return z[0]!=i});else IT=JSON.parse(JSON.stringify(DEF_IT));saveMenu();toast('Đã cập nhật');route()}}
+else if(a=='rm'||a=='reset'){var key=a=='rm'?'rm'+i:'reset';if(ARM!=key){ARM=key;toast('Bấm lần nữa để xác nhận');route();setTimeout(function(){ARM='';if(location.hash=='#quan-tri')route()},4000)}else{ARM='';if(a=='rm')IT=IT.filter(function(z){return z[0]!=i});else IT=JSON.parse(JSON.stringify(DEF_IT));saveMenu();toast('Đã cập nhật');route()}}
 else if(a=='edit'){edit=!edit;home()}
 else if(a=='logout')toast('Bản demo: chưa có đăng nhập');
 else if(a=='del'){S.set(t.dataset.k,S.get(t.dataset.k,[]).filter(function(x){return x.id!=i}));route()}
